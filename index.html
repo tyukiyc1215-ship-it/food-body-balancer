@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>平凡人的宵夜美食平衡器 ｜ 日雜雲端整合版</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome Icons (俏皮可愛版) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #FAF6F0; /* 日雜溫暖米 */
+            color: #4A443F; /* 柔和炭褐 */
+        }
+        .mag-serif { font-family: 'Noto Serif TC', serif; }
+        .balance-pointer { transition: transform 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .pb-safe { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+        /* 隱藏捲動條 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="pb-safe">
+
+    <!-- 日雜風車頭標題 -->
+    <header class="bg-[#F3EDE2] border-b-2 border-dashed border-[#DFD5C6] px-4 py-4 text-center sticky top-0 z-50">
+        <span class="text-[10px] bg-[#E5D4C0] text-[#7A6A53] px-2.5 py-0.5 rounded-full font-bold tracking-widest"><i class="fa-solid fa-cookie-bite animate-bounce"></i> Balance Lab</span>
+        <h1 class="mag-serif text-xl font-black tracking-wide text-[#7A6A53] mt-1">平凡人的美食&體態平衡器</h1>
+    </header>
+
+    <main class="max-w-md mx-auto p-4">
+
+        <!-- ==================== TAB 1: 今日糾結天秤 & BMI ==================== -->
+        <section id="tab-scale" class="tab-content space-y-4">
+            <!-- BMI 測量站 -->
+            <div class="bg-white border-2 border-[#EADFC9] rounded-2xl p-4 shadow-xs relative overflow-hidden">
+                <h3 class="mag-serif text-xs font-bold text-[#8C7A65] tracking-wider mb-3 flex items-center gap-1.5">
+                    <i class="fa-solid fa-weight-scale text-[#EAA694]"></i> 日常身體測量站
+                </h3>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block text-[11px] font-bold text-[#A39580] mb-1">我的身高 (cm)</label>
+                        <input type="number" id="user-height" placeholder="165" class="w-full bg-[#FAF6F0] border border-[#DFD5C6] rounded-xl px-3 py-2 text-center font-bold text-[#4A443F]" oninput="calcBMI()">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-[#A39580] mb-1">目前體重 (kg)</label>
+                        <input type="number" id="user-weight" placeholder="55" class="w-full bg-[#FAF6F0] border border-[#DFD5C6] rounded-xl px-3 py-2 text-center font-bold text-[#4A443F]" oninput="calcBMI()">
+                    </div>
+                </div>
+                <div class="mt-3 bg-[#F9F5EC] rounded-xl p-2.5 flex items-center justify-between border border-[#EADFC9]">
+                    <span class="text-[11px] font-bold text-[#8C7A65]"><i class="fa-solid fa-wand-magic-sparkles text-[#C2B294]"></i> 計算結果：</span>
+                    <div class="text-xs font-medium">
+                        BMI: <span id="bmi-val" class="font-bold text-base text-[#EAA694]">--</span> 
+                        <span id="bmi-status" class="bg-[#D1DDD3] text-[#4A6451] px-1.5 py-0.5 rounded text-[10px] ml-1.5 font-bold">待輸入</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 天秤主視覺 -->
+            <div class="bg-white border-2 border-[#EADFC9] rounded-2xl p-5 shadow-xs text-center space-y-4">
+                <h2 class="text-xs font-bold tracking-widest text-[#A39580] uppercase"><i class="fa-solid fa-scale-unbalanced mr-1 text-[#C2B294]"></i> The Balancing Scale</h2>
+                <div class="relative w-40 h-24 mx-auto flex items-end justify-center">
+                    <div class="absolute bottom-0 w-32 h-2 bg-[#EADFC9] rounded-full"></div>
+                    <div class="absolute bottom-0 w-2 h-14 bg-[#DCD0BA] left-1/2 -translate-x-1/2 rounded-t-full"></div>
+                    <div id="pointer" class="balance-pointer absolute bottom-2 w-2 h-16 bg-[#EAA694] origin-[center_calc(100%-8px)] rounded-full shadow-xs" style="transform: rotate(0deg);"></div>
+                </div>
+                <div class="flex justify-between text-[11px] font-bold text-[#8C7A65] px-1">
+                    <span class="text-left bg-[#E9EDE9] px-2 py-0.5 rounded-md text-[#59705E]"><i class="fa-solid fa-bolt"></i> 控制模式</span>
+                    <span class="text-right bg-[#FDF1EE] px-2 py-0.5 rounded-md text-[#C26B55]">另一個胃模式 <i class="fa-solid fa-cake-candles"></i></span>
+                </div>
+                <div id="scale-status" class="bg-[#FAF6F0] rounded-xl p-3.5 text-xs text-[#6B6259] leading-relaxed font-medium border border-dashed border-[#DFD5C6] min-h-[64px] flex items-center justify-center">
+                    🔍 今天過得如何呢？快去隔壁分頁輸入「美食扣打」來測試今天的天秤吧！
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== TAB 2: 美食扣打計算機 ==================== -->
+        <section id="tab-calculator" class="tab-content space-y-4 hidden">
+            <div class="bg-white border-2 border-[#EADFC9] rounded-2xl p-5 shadow-xs space-y-4">
+                <div class="flex items-center justify-between border-b-2 border-dashed border-[#F3EDE2] pb-3">
+                    <h2 class="mag-serif text-sm font-black text-[#7A6A53] flex items-center gap-1.5">
+                        <i class="fa-solid fa-pizza-slice text-[#EAA694]"></i> 美食扣打轉換器
+                    </h2>
+                    <div class="flex bg-[#F3EDE2] p-0.5 rounded-xl text-[10px] font-bold shadow-2xs">
+                        <button id="mode-daily" onclick="setCompMode('daily')" class="px-3 py-1 rounded-lg bg-[#8C7A65] text-white transition">日常追劇</button>
+                        <button id="mode-hard" onclick="setCompMode('hard')" class="px-3 py-1 rounded-lg text-[#7A6A53] transition">認真燃脂</button>
+                    </div>
+                </div>
+
+                <!-- 快捷鍵 -->
+                <div class="space-y-1.5">
+                    <label class="text-[11px] font-bold text-[#A39580] block"><i class="fa-solid fa-fire-flame-curved text-[#EAA694]"></i> 高頻美食快捷鍵：</label>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="selectPreset('麻古')" class="text-[11px] bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#DFD5C6] px-2.5 py-1 rounded-xl transition font-medium">🥭 麻古芝芝芒果</button>
+                        <button onclick="selectPreset('一沐日')" class="text-[11px] bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#DFD5C6] px-2.5 py-1 rounded-xl transition font-medium">🧋 一沐日逮丸奶茶</button>
+                        <button onclick="selectPreset('漢堡')" class="text-[11px] bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#DFD5C6] px-2.5 py-1 rounded-xl transition font-medium">🍔 Q Burger起司堡</button>
+                        <button onclick="selectPreset('鹹酥雞')" class="text-[11px] bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#DFD5C6] px-2.5 py-1 rounded-xl transition font-medium">🍗 罪惡鹹酥雞</button>
+                    </div>
+                </div>
+
+                <!-- 輸入框 -->
+                <div class="space-y-2">
+                    <label class="text-[11px] font-bold text-[#A39580] block">輸入你想吃的食物：</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="food-name" placeholder="例如：蛋餅、大麥克、可不可..." class="grow bg-[#FAF6F0] border-2 border-[#EADFC9] rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:border-[#8C7A65]">
+                        <button onclick="calculateCompensation()" class="bg-[#8C7A65] text-white text-xs font-bold px-4 rounded-xl tracking-wider hover:bg-[#7A6A53] transition">
+                            平衡換算
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 盲盒機制（雲端查不到時自動顯示） -->
+                <div id="unknown-food-box" class="hidden bg-[#FFF9F2] border border-[#F0DBC5] rounded-xl p-3 space-y-2 text-xs">
+                    <p class="text-[#C26B55] font-bold"><i class="fa-solid fa-circle-question"></i> 喔呀！雲端資料庫目前沒有這道美食的紀錄！</p>
+                    <p class="text-[11px] text-[#A39580]">這肯定是隱藏版美味。請憑靈魂直覺滑動，盲猜這餐的罪惡指數：</p>
+                    <div class="flex items-center gap-3">
+                        <input type="range" id="blind-cal-slider" min="100" max="1000" value="400" step="50" class="grow accent-[#EAA694]" oninput="updateBlindCal(this.value)">
+                        <span id="blind-cal-txt" class="font-bold text-[#EAA694] text-sm shrink-0">400 kcal</span>
+                    </div>
+                </div>
+
+                <!-- 換算結果卡片 -->
+                <div id="calc-result" class="hidden bg-[#FAF6F0] border-2 border-dashed border-[#DFD5C6] rounded-2xl p-4 space-y-2">
+                    <div class="flex justify-between items-center text-xs">
+                        <span id="res-food-title" class="font-black text-[#4A443F] text-sm">項目名稱</span>
+                        <span id="res-food-cal" class="bg-[#EAA694] text-white font-bold px-2 py-0.5 rounded-lg text-[10px]">0 kcal</span>
+                    </div>
+                    <div class="text-xs text-[#8C7A65] font-medium pt-2 border-t border-[#DFD5C6]">
+                        <span class="bg-[#D1DDD3] text-[#4A6451] px-2 py-0.5 rounded-md text-[10px] font-bold"><i class="fa-solid fa-rotate mr-0.5"></i> 平衡對策</span>
+                        <p id="res-task-text" class="text-xs font-bold text-[#4A443F] mt-2 bg-white p-3 rounded-xl border border-[#EADFC9] leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== TAB 3: 接納大按鈕 ==================== -->
+        <section id="tab-act" class="tab-content space-y-4 hidden text-center">
+            <div class="bg-white border-2 border-[#EADFC9] rounded-2xl p-6 shadow-xs space-y-5">
+                <div class="w-16 h-16 bg-[#FDF1EE] text-[#EAA694] text-2xl flex items-center justify-center rounded-full mx-auto shadow-2xs"><i class="fa-solid fa-face-smile-wink"></i></div>
+                <h2 class="mag-serif text-base font-black text-[#7A6A53]">深夜心靈救贖溫柔按鈕</h2>
+                <p class="text-xs text-[#A39580] leading-relaxed px-2">
+                    不要自責，不要糾結！接納自我才是最棒的身體管理。點擊下方，大口吃飽，安心睡覺。
+                </p>
+                
+                <button onclick="triggerACT()" class="w-full bg-[#EAA694] text-white mag-serif text-sm font-black py-4.5 rounded-2xl shadow-md active:scale-95 transition tracking-widest">
+                    🎈 允許自己幸福地吃飽 🎈
+                </button>
+
+                <div class="flex flex-col items-center gap-2 pt-2 border-t border-[#FAF6F0]">
+                    <label class="bg-[#F3EDE2] hover:bg-[#E5D4C0] text-[#7A6A53] text-[11px] px-3 py-1.5 rounded-xl font-bold cursor-pointer transition flex items-center gap-1">
+                        <i class="fa-solid fa-camera-retro text-sm"></i> 咔嚓！拍下一張美食遺照
+                        <input type="file" accept="image/*" class="hidden" onchange="compressAndStorePhoto(this)">
+                    </label>
+                    <div id="photo-preview" class="hidden w-16 h-16 border-2 border-dashed border-[#DFD5C6] rounded-xl overflow-hidden p-0.5 bg-white">
+                        <img id="preview-img" class="w-full h-full object-cover rounded-lg">
+                    </div>
+                </div>
+            </div>
+
+            <div id="act-modal" class="hidden bg-[#8C7A65] text-[#FAF6F0] text-xs leading-relaxed rounded-2xl p-4 shadow-md text-left space-y-3 border-2 border-[#7A6A53]">
+                <div class="font-bold flex items-center justify-between border-b border-white/20 pb-1 text-[#F0DBC5]">
+                    <span class="mag-serif text-xs"><i class="fa-solid fa-feather-pointed"></i> 溫柔語錄碎片</span>
+                    <button onclick="closeActModal()" class="text-base"><i class="fa-solid fa-circle-xmark"></i></button>
+                </div>
+                <p id="act-quote-text" class="text-[12.5px] font-medium tracking-wide py-1 leading-relaxed text-white"></p>
+                <button onclick="saveCurrentToHistory()" class="w-full bg-[#EAA694] hover:bg-[#C26B55] text-white py-2 rounded-xl text-xs font-bold transition shadow-2xs">
+                    🤝 接受不完美的完美，封存進日常牆
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ==================== TAB 4: 日常軌跡牆 ==================== -->
+        <section id="tab-history" class="tab-content space-y-3 hidden">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="mag-serif text-sm font-black text-[#7A6A53]"><i class="fa-solid fa-leaf text-[#A8BAA9]"></i> 「矛盾美學」日常軌跡牆</h2>
+                <button onclick="clearHistory()" class="text-[11px] text-[#EAA694] font-bold"><i class="fa-solid fa-trash-can"></i> 清空紀錄</button>
+            </div>
+            <div id="history-container" class="space-y-3 no-scrollbar max-h-[60vh] overflow-y-auto"></div>
+        </section>
+
+    </main>
+
+    <!-- 底部固定四分頁導航列 -->
+    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-[#F3EDE2]/95 border-t border-[#DFD5C6] shadow-lg backdrop-blur-md pb-safe-bottom">
+        <div class="max-w-md mx-auto grid grid-cols-4 text-center text-[10px] font-bold py-2">
+            <button onclick="switchTab('scale')" id="nav-scale" class="nav-item text-[#8C7A65] transition flex flex-col items-center gap-0.5">
+                <div class="w-7 h-7 flex items-center justify-center rounded-xl bg-[#8C7A65] text-white shadow-2xs text-sm"><i class="fa-solid fa-scale-balanced"></i></div>
+                <span>糾結天秤</span>
+            </button>
+            <button onclick="switchTab('calculator')" id="nav-calculator" class="nav-item text-[#A39580] transition flex flex-col items-center gap-0.5">
+                <div class="w-7 h-7 flex items-center justify-center rounded-xl text-sm"><i class="fa-solid fa-shuttle-space"></i></div>
+                <span>扣抵任務</span>
+            </button>
+            <button onclick="switchTab('act')" id="nav-act" class="nav-item text-[#A39580] transition flex flex-col items-center gap-0.5">
+                <div class="w-7 h-7 flex items-center justify-center rounded-xl text-sm"><i class="fa-solid fa-heart-circle-check"></i></div>
+                <span>接納按鈕</span>
+            </button>
+            <button onclick="switchTab('history')" id="nav-history" class="nav-item text-[#A39580] transition flex flex-col items-center gap-0.5">
+                <div class="w-7 h-7 flex items-center justify-center rounded-xl text-sm"><i class="fa-solid fa-images"></i></div>
+                <span>日常軌跡</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== 核心邏輯 JavaScript ==================== -->
+    <script>
+        const actQuotes = [
+            "累了一整天，今晚的鹹酥雞是情緒的特效藥。明天，我們再一如既往地平凡且努力著。",
+            "體重只是地球引力對你的迷戀，但宵夜是真愛。好好享受，明天再回歸 structured routine 即可！",
+            "就算是車銀優也要攝取熱量，更何況是撐過一整天疲憊的你呢？放心吃吧！",
+            "接納自己的疲憊，就像接納深夜飄香的美味一樣。每個小人物都有自己用美食構築的大世界。",
+            "今天過得很辛苦了吧？這口卡路里不是罪惡，而是對你靈魂的溫柔陪伴與輕輕擁抱。",
+            "身材管理是一輩子的實驗，但快樂就是現在這一個瞬間。好好品嚐，明天再開始下一個 routine。",
+            "深夜的追劇配宵夜，是平凡生活裡最神聖的自留地。今晚不糾結，只有純粹的幸福。",
+            "與其帶著罪惡感挨餓而失眠，不如帶著飽足感幸福地入睡。晚安，明天又是新的一天。",
+            "吃飽了才有力氣做完美的自我評析。今晚天秤就算倒了，明早我們再一起扶起來就好了。"
+        ];
+
+        let currentMode = 'daily';
+        let currentCompressedPhoto = "";
+        let currentCal = 0;
+        let currentFood = "";
+        let currentTask = "";
+
+        window.onload = function() {
+            renderHistory();
+            if(localStorage.getItem('hk_user_height')) document.getElementById('user-height').value = localStorage.getItem('hk_user_height');
+            if(localStorage.getItem('hk_user_weight')) document.getElementById('user-weight').value = localStorage.getItem('hk_user_weight');
+            calcBMI();
+        };
+
+        function switchTab(targetId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${targetId}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('text-[#8C7A65]'); el.classList.add('text-[#A39580]');
+                el.querySelector('div').classList.remove('bg-[#8C7A65]', 'text-white', 'shadow-2xs');
+            });
+            const activeNav = document.getElementById(`nav-${targetId}`);
+            activeNav.classList.remove('text-[#A39580]'); activeNav.classList.add('text-[#8C7A65]');
+            activeNav.querySelector('div').classList.add('bg-[#8C7A65]', 'text-white', 'shadow-2xs');
+        }
+
+        function calcBMI() {
+            const h = parseFloat(document.getElementById('user-height').value);
+            const w = parseFloat(document.getElementById('user-weight').value);
+            if(!h || !w || h <= 0 || w <= 0) return;
+            localStorage.setItem('hk_user_height', h); localStorage.setItem('hk_user_weight', w);
+            const bmi = (w / ((h / 100) ** 2)).toFixed(1);
+            document.getElementById('bmi-val').innerText = bmi;
+            const statusEl = document.getElementById('bmi-status');
+            if (bmi < 18.5) { statusEl.innerText = "偏瘦・多吃點"; statusEl.className = "bg-[#FBEBE7] text-[#C26B55] px-1.5 py-0.5 rounded text-[10px] font-bold"; }
+            else if (bmi >= 18.5 && bmi < 24) { statusEl.innerText = "健康・標準體態"; statusEl.className = "bg-[#D1DDD3] text-[#4A6451] px-1.5 py-0.5 rounded text-[10px] font-bold"; }
+            else { statusEl.innerText = "豐滿・熱量調配中"; statusEl.className = "bg-[#F7EAD3] text-[#8C6D31] px-1.5 py-0.5 rounded text-[10px] font-bold"; }
+        }
+
+        function setCompMode(mode) {
+            currentMode = mode;
+            document.getElementById('mode-daily').className = mode === 'daily' ? 'px-3 py-1 rounded-lg bg-[#8C7A65] text-white transition' : 'px-3 py-1 rounded-lg text-[#7A6A53] transition';
+            document.getElementById('mode-hard').className = mode === 'hard' ? 'px-3 py-1 rounded-lg bg-[#8C7A65] text-white transition' : 'px-3 py-1 rounded-lg text-[#7A6A53] transition';
+            calculateCompensation();
+        }
+
+        // 點擊快捷美食鍵
+        function selectPreset(name) {
+            document.getElementById('food-name').value = name;
+            calculateCompensation();
+        }
+
+        function updateBlindCal(val) {
+            document.getElementById('blind-cal-txt').innerText = `${val} kcal`;
+            currentCal = parseInt(val);
+            executeCalculationLogic(currentFood, currentCal);
+        }
+
+        // 🌐 核心動態雲端搜尋邏輯（已整合您專屬的單數型 Sheety API）
+        async function calculateCompensation() {
+            const inputName = document.getElementById('food-name').value.trim();
+            if (!inputName) return;
+
+            currentFood = inputName;
+
+            // 🔗 您的專屬 Sheety API 網址
+            const sheetyUrl = "https://api.sheety.co/a1cfe6947722960e73d22d398a373b6a/foodDatabase/food";
+
+            try {
+                // 1. 即時連線到你的 Google 試算表抓取全部美食清單
+                const response = await fetch(sheetyUrl);
+                const data = await response.json();
+                
+                // 💡 配合單數路徑，將 data.foods 改為配合您 API 的 data.food
+                const onlineFoods = data.food;
+
+                // 2. 在雲端資料中進行模糊比對
+                let matched = onlineFoods.find(item => 
+                    inputName.toLowerCase().includes(item.keyword.toLowerCase())
+                );
+
+                if (matched) {
+                    // 命中：Google 試算表裡有這個關鍵字
+                    document.getElementById('unknown-food-box').classList.add('hidden');
+                    currentCal = parseInt(matched.cal);
+                    currentFood = matched.name;
+                    executeCalculationLogic(currentFood, currentCal);
+                } else {
+                    // 未命中：開啟盲盒滑塊讓使用者自己調配
+                    document.getElementById('unknown-food-box').classList.remove('hidden');
+                    currentCal = parseInt(document.getElementById('blind-cal-slider').value);
+                    executeCalculationLogic(inputName, currentCal);
+                }
+
+            } catch (error) {
+                console.error("連線到雲端資料庫失敗，啟動本地防崩潰方案:", error);
+                document.getElementById('unknown-food-box').classList.remove('hidden');
+                currentCal = parseInt(document.getElementById('blind-cal-slider').value);
+                executeCalculationLogic(inputName, currentCal);
+            }
+        }
+
+        function executeCalculationLogic(name, cal) {
+            let task = "";
+            if (currentMode === 'daily') {
+                if (cal < 350) task = `🎬 追劇首選：一邊舒適看影劇，一邊在床上做雙腿騰空抬腿 25 分鐘。`;
+                else if (cal <= 500) {
+                    const loops = Math.ceil(cal / 230);
+                    task = `🌲 大自然療癒：去交大竹湖悠閒慢步走，或是去清大後山散步 ${loops} 圈。`;
+                } else {
+                    const squats = Math.ceil(cal / 12);
+                    task = `🧘 輕量調和：扶著無印風椅子完成靠牆深蹲 ${squats} 下，再躺著抬腿 20 分鐘。`;
+                }
+            } else {
+                if (cal < 350) {
+                    const mins = Math.ceil(cal / 7.5);
+                    task = `🤸 阻力平衡：拿出居家彈力帶，配合輕音樂進行全身阻力訓練 ${mins} 分鐘。`;
+                } else if (cal <= 500) {
+                    const mins = Math.ceil(cal / 9.5);
+                    task = `🔥 汗水宣洩：痛快來場高效能高強度間歇性燃脂 (HIIT) ${mins} 分鐘！`;
+                } else {
+                    const mins = Math.ceil(cal / 11);
+                    task = `🏃 燃脂大作戰：穿上輕便運動鞋，在夜風中進行中強度慢跑 ${mins} 分鐘。`;
+                }
+            }
+
+            currentTask = task;
+            document.getElementById('res-food-title').innerText = name;
+            document.getElementById('res-food-cal').innerText = `${cal} kcal`;
+            document.getElementById('res-task-text').innerText = task;
+            document.getElementById('calc-result').classList.remove('hidden');
+
+            let angle = Math.min(35, cal / 15);
+            updateScale(angle, `💥 天秤倒向美食端 (${cal}卡)！快去右側點擊「扣抵任務」消滅罪惡感！`);
+        }
+
+        function updateScale(angle, statusText) {
+            document.getElementById('pointer').style.transform = `rotate(${angle}deg)`;
+            if(statusText) document.getElementById('scale-status').innerText = statusText;
+        }
+
+        function compressAndStorePhoto(input) {
+            const file = input.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const max_size = 120; let width = img.width, height = img.height;
+                    if (width > height) { if (width > max_size) { height *= max_size / width; width = max_size; } }
+                    else { if (height > max_size) { width *= max_size / height; height = max_size; } }
+                    canvas.width = width; canvas.height = height;
+                    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                    currentCompressedPhoto = canvas.toDataURL('image/jpeg', 0.5);
+                    document.getElementById('preview-img').src = currentCompressedPhoto;
+                    document.getElementById('photo-preview').classList.remove('hidden');
+                }
+                img.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function triggerACT() {
+            if (!currentFood) {
+                currentFood = document.getElementById('food-name').value.trim() || "深夜療癒餐";
+                currentCal = 350; currentTask = "輕鬆在沙發抬腿 20 分鐘";
+            }
+            const randomIndex = Math.floor(Math.random() * actQuotes.length);
+            document.getElementById('act-quote-text').innerText = actQuotes[randomIndex];
+            document.getElementById('act-modal').classList.remove('hidden');
+            updateScale(8, "🎈 幸福接納力已充填！你和你的身體已經完全和解囉。");
+        }
+
+        function closeActModal() { document.getElementById('act-modal').classList.add('hidden'); }
+
+        function saveCurrentToHistory() {
+            const date = new Date();
+            const dateStr = `${date.getMonth()+1}/${date.getDate()} ${date.getHours().toString().padStart(2,'0')}:${date.getMinutes().toString().padStart(2,'0')}`;
+            const logItem = { id: Date.now(), date: dateStr, food: currentFood, cal: currentCal, task: currentTask, img: currentCompressedPhoto };
+            let history = JSON.parse(localStorage.getItem('hk_balance_history') || '[]');
+            history.unshift(logItem); localStorage.setItem('hk_balance_history', JSON.stringify(history));
+
+            document.getElementById('food-name').value = "";
+            document.getElementById('photo-preview').classList.add('hidden');
+            document.getElementById('calc-result').classList.add('hidden');
+            document.getElementById('unknown-food-box').classList.add('hidden');
+            currentCompressedPhoto = ""; currentFood = ""; currentCal = 0; currentTask = "";
+            closeActModal(); renderHistory(); switchTab('history');
+            updateScale(0, "✨ 平衡軌跡已安全封存！天秤回復初始完美狀態。");
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-container');
+            const history = JSON.parse(localStorage.getItem('hk_balance_history') || '[]');
+            container.innerHTML = "";
+            if(history.length === 0) {
+                container.innerHTML = `<div class="text-center text-[11px] text-[#A39580] py-8 bg-white border-2 border-dashed border-[#EADFC9] rounded-2xl">尚無痕跡。翻開下一頁記錄你的美食生活平衡吧！</div>`;
+                return;
+            }
+            history.forEach(item => {
+                const imgTag = item.img ? `<img src="${item.img}" class="w-12 h-12 object-cover rounded-xl border border-[#DFD5C6] shrink-0">` : `<div class="w-12 h-12 bg-[#F3EDE2] text-[#A39580] flex items-center justify-center rounded-xl text-sm shrink-0"><i class="fa-solid fa-mug-hot"></i></div>`;
+                const div = document.createElement('div');
+                div.className = "bg-white border border-[#EADFC9] rounded-2xl p-4 shadow-2xs space-y-2 relative overflow-hidden";
+                div.innerHTML = `
+                    <div class="flex justify-between items-center text-[10px] text-[#A39580] font-bold border-b border-[#FAF6F0] pb-1">
+                        <span><i class="fa-regular fa-clock mr-0.5"></i> ${item.date}</span>
+                        <button onclick="deleteHistoryItem(${item.id})" class="text-[#DFD5C6] hover:text-[#EAA694] text-xs"><i class="fa-solid fa-circle-xmark"></i></button>
+                    </div>
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="w-2/3 space-y-1">
+                            <span class="text-[9px] bg-[#E9EDE9] text-[#4A6451] px-1.5 py-0.2 rounded font-bold"><i class="fa-solid fa-person-running"></i> 平衡補抵任務</span>
+                            <p class="text-xs text-[#6B6259] font-medium tracking-tight leading-tight">${item.task}</p>
+                        </div>
+                        <div class="w-1/3 flex items-center justify-end gap-2 text-right">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-[#4A443F] truncate">${item.food}</div>
+                                <div class="text-[10px] text-[#EAA694] font-black">${item.cal} Kcal</div>
+                            </div>
+                            ${imgTag}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function deleteHistoryItem(id) {
+            let history = JSON.parse(localStorage.getItem('hk_balance_history') || '[]');
+            history = history.filter(x => x.id !== id);
+            localStorage.setItem('hk_balance_history', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function clearHistory() {
+            if(confirm('要清空充滿煙火氣的平衡軌跡歷史牆嗎？')) {
+                localStorage.removeItem('hk_balance_history'); renderHistory(); updateScale(0);
+            }
+        }
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
